@@ -46,13 +46,15 @@ depinfo = [
   ['libzstd', 'zstd', '-D_TKRZW_COMP_ZSTD'],
 ]
 foreach dinfo : depinfo
-  dep = dependency(
-    dinfo[0],
-    required: get_option(dinfo[1]),
-  )
-  if dep.found()
-    cpp_args += dinfo[2]
-    deps += dep
+  if get_option(dinfo[1]).allowed()
+    dep = dependency(
+      dinfo[0],
+      required: get_option(dinfo[1]).enabled(),
+    )
+    if dep.found()
+      cpp_args += dinfo[2]
+      deps += dep
+    endif
   endif
 endforeach
 
@@ -99,6 +101,7 @@ tkrzw = build_target(
 tkrzw_dep = declare_dependency(
   include_directories: '.',
   link_with: tkrzw,
+  dependencies: deps,
 )
 meson.override_dependency('tkrzw', tkrzw_dep)
 
